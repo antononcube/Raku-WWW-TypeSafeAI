@@ -32,8 +32,8 @@ sub box-question($instructions --> Hash) is export {
 
 proto sub typesafe-system-one(|) is export {*}
 
-multi sub typesafe-system-one(:$state!, |options) {
-    typesafe-system-one($state, |options)
+multi sub typesafe-system-one(:$state!, *%options) {
+    typesafe-system-one($state, |%options)
 }
 
 multi sub typesafe-system-one(
@@ -43,7 +43,7 @@ multi sub typesafe-system-one(
     Associative :$assets,
     Bool:D :$long-context = False,
     Str:D :$base-url = typesafe-base-url(),
-    |options
+    *%options
 ) {
     my %body = :$state, :$questions, :$model;
     %body<assets> = $assets if $assets.defined;
@@ -54,36 +54,35 @@ multi sub typesafe-system-one(
     }
     %headers<TypeSafe-Danger-Zone-Long-Context> = 'true' if $long-context;
 
-    typesafe-request(url => $base-url.chomp('/') ~ '/systemone', :%body, :%headers, |options)
+    typesafe-request(url => $base-url.chomp('/') ~ '/systemone', :%body, :%headers, |%options)
 }
 
-sub single-answer($state, %question, :$format = 'values', |options) {
-    my $response = typesafe-system-one($state, questions => %(answer => %question),
-        :$format, |options);
+sub single-answer($state, %question, :$format = 'values', *%options) {
+    my $response = typesafe-system-one($state, questions => %(answer => %question), :$format, |%options);
     return $response if $response ~~ Failure;
     $format ~~ Str:D && $format.lc eq 'values' ?? $response<answer> !! $response
 }
 
-sub typesafe-noul($state, $instructions, $criteria = Nil, |options) is export {
-    single-answer($state, noul-question($instructions, $criteria), |options)
+sub typesafe-noul($state, $instructions, $criteria = Nil, *%options) is export {
+    single-answer($state, noul-question($instructions, $criteria), |%options)
 }
 
-sub typesafe-choice($state, $instructions, $criteria, |options) is export {
-    single-answer($state, choice-question($instructions, $criteria), |options)
+sub typesafe-choice($state, $instructions, $criteria, *%options) is export {
+    single-answer($state, choice-question($instructions, $criteria), |%options)
 }
 
-sub typesafe-score($state, $instructions, $criteria, |options) is export {
-    single-answer($state, score-question($instructions, $criteria), |options)
+sub typesafe-score($state, $instructions, $criteria, *%options) is export {
+    single-answer($state, score-question($instructions, $criteria), |%options)
 }
 
-sub typesafe-box($state, $instructions, |options) is export {
-    single-answer($state, box-question($instructions), |options)
+sub typesafe-box($state, $instructions, *%options) is export {
+    single-answer($state, box-question($instructions), |%options)
 }
 
 sub typesafe-models(
     Str:D :$base-url = typesafe-base-url(),
     :$format = 'values',
-    |options
+    *%options
 ) is export {
-    typesafe-request(url => $base-url.chomp('/') ~ '/models', :$format, |options)
+    typesafe-request(url => $base-url.chomp('/') ~ '/models', :$format, |%options)
 }
