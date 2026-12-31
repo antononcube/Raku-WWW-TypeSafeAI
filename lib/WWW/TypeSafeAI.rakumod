@@ -44,18 +44,18 @@ multi sub typesafe-system-one(:$state!, *%options) {
 
 multi sub typesafe-system-one(
     $state where { $_ ~~ Str:D | Associative:D | Positional:D },
-    Associative:D :$questions!,
+    :%questions!,
     Str:D :$model = 'jev-latest',
     Associative :$assets,
     Bool:D :$long-context = False,
     Str:D :$base-url = typesafe-base-url(),
     *%options
 ) {
-    my %body = :$state, :$questions, :$model;
+    my %body = :$state, :%questions, :$model;
     %body<assets> = $assets if $assets.defined;
 
     my %headers;
-    if $assets || $questions.values.first({ $_<type> eq 'box' }).defined {
+    if $assets || %questions.values.first({ $_<type> eq 'box' }).defined {
         %headers<TypeSafe-Danger-Zone-Images> = 'true';
     }
     %headers<TypeSafe-Danger-Zone-Long-Context> = 'true' if $long-context;
