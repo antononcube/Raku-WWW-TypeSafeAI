@@ -1,0 +1,41 @@
+use Test;
+use JSON::Fast;
+use WWW::TypeSafeAI;
+
+my $base-url = 'http://127.0.0.1:11434';
+my $model = 'tev1:0.8b';
+
+my $state = { code => 'my @res = @data.map(*²).grep(* > 10);' };
+
+my %questions =
+    language => choice-question(
+        {
+            question => 'Which language is used?',
+            focus => ['Collection operations', 'Anonymous functions']
+        },
+        {
+            Raku   => { clues => ['WhateverCode', 'sigils'] },
+            Python => { clues => ['Comprehensions', 'lambda'] },
+            R      => Nil
+        }
+    ),
+    functional => noul-question(
+        'Does the code use functional programming?',
+        { true => { look-for => ['Function composition', 'Higher-order functions'] } }
+    ),
+    specificity => score-question(
+        'How specific is the computation?',
+        [
+            'Vague request',
+            { description => 'Partial specification', missing => ['Inputs or operations'] },
+            'Fully specified computation'
+        ]
+    );
+
+isa-ok typesafe-system-one($state, :%questions, :$model, :$base-url), Map:D;
+
+# my $response = typesafe-system-one($state, :%questions, :$model, $base-url);
+# say (:$response);
+# say $response<answers><language>;
+
+done-testing;
