@@ -1,0 +1,40 @@
+use Test;
+use JSON::Fast;
+use WWW::TypeSafeAI;
+
+my %instructions = question => 'Which paradigm?', focus => ['Composition', 'Immutability'];
+my %criteria = Functional => { examples => ['map', 'reduce'] }, Other => Nil;
+my %questions =
+    paradigm => choice-question(%instructions, %criteria),
+    language => choice-question('Which language?', <Raku Python R>),
+    functional => noul-question(['Does the code compose functions?'],
+        { true => { evidence => ['Function composition'] }, false => Nil }),
+    specificity => score-question(
+        'How specific?', [Nil, { description => 'Partial', missing => ['Inputs'] }, ['Complete']]),
+    object => box-question({ target => 'mug', location => 'photo' });
+
+my $json = to-json(%questions);
+my %decoded = from-json($json);
+
+is-deeply %decoded<paradigm><instructions>, %instructions, 'Choice takes structured instructions';
+is-deeply %decoded<paradigm><criteria><Functional>, %criteria<Functional>,
+    'Choice preserves structured descriptions';
+ok %decoded<paradigm><criteria><Other>:exists && !%decoded<paradigm><criteria><Other>.defined,
+    'Choice retains the key for a null description';
+is-deeply %decoded<language><criteria>.keys.sort, <Python R Raku>.sort, 'Choice list becomes a map';
+like $json, / '"Python"' \s* ':' \s* 'null' /, 'Choice list descriptions encode as JSON nulls';
+is-deeply %decoded<functional><instructions>, ['Does the code compose functions?'],
+    'Noul accepts array instructions';
+is-deeply %decoded<functional><criteria><true><evidence>, ['Function composition'],
+    'Noul preserves structured criteria';
+ok %decoded<functional><criteria><false>:exists && !%decoded<functional><criteria><false>.defined,
+    'Noul retains a null description';
+is-deeply %decoded<specificity><criteria>[1..2].Array,
+    [{ description => 'Partial', missing => ['Inputs'] }, ['Complete']],
+    'Score preserves nested rubric entries and their order';
+ok !%decoded<specificity><criteria>[0].defined, 'Score keeps the null level';
+is-deeply %decoded<object><instructions>, { target => 'mug', location => 'photo' },
+    'Box accepts structured instructions';
+ok noul-question('Is it Raku?')<criteria>:!exists, 'Noul criteria are optional';
+
+done-testing;

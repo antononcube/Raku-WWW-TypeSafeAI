@@ -1,91 +1,90 @@
 unit module WWW::TypeSafeAI;
 
-use JSON::Fast;
-use Image::Markup::Utilities;
 use WWW::TypeSafeAI::Request;
 
-#==========================================================
-# Utilities
-#==========================================================
 our sub typesafe-base-url() is export {
-    return 'https://api.typesafe.ai/v1';
+    'https://api.typesafe.ai/v1'
 }
 
-sub process_input($text, $role) {
-    return $text unless $role ~~ Str:D;
-    [{ :$role, content => $text.Str },];
+sub noul-question($instructions, $criteria = Nil --> Hash) is export {
+    my %question = type => 'noul', :$instructions;
+    %question<criteria> = $criteria if $criteria.defined;
+    %question
 }
 
-sub is-message($message --> Bool) {
-    if $message ~~ Map {
-        return False unless $message<role>:exists;
-        return $message<content>:exists;
+proto sub choice-question(|) is export {*}
+
+multi sub choice-question($instructions, Associative:D $criteria --> Hash) {
+    %(type => 'choice', :$instructions, :$criteria)
+}
+
+multi sub choice-question($instructions, Positional:D $options --> Hash) {
+    choice-question($instructions, $options.map({ $_ => Nil }).Hash)
+}
+
+sub score-question($instructions, Positional:D $criteria --> Hash) is export {
+    %(type => 'score', :$instructions, :$criteria)
+}
+
+sub box-question($instructions --> Hash) is export {
+    %(type => 'box', :$instructions)
+}
+
+proto sub typesafe-system-one(|) is export {*}
+
+multi sub typesafe-system-one(:$state!, |options) {
+    typesafe-system-one($state, |options)
+}
+
+multi sub typesafe-system-one(
+    $state where { $_ ~~ Str:D | Associative:D | Positional:D },
+    Associative:D :$questions!,
+    Str:D :$model = 'jev-latest',
+    Associative :$assets,
+    Bool:D :$long-context = False,
+    Str:D :$base-url = typesafe-base-url(),
+    |options
+) {
+    my %body = :$state, :$questions, :$model;
+    %body<assets> = $assets if $assets.defined;
+
+    my %headers;
+    if $assets || $questions.values.first({ $_<type> eq 'box' }).defined {
+        %headers<TypeSafe-Danger-Zone-Images> = 'true';
     }
-    if $message ~~ Pair {
-        return False unless $message.key ~~ Str:D;
-        return $message.value.defined;
-    }
-    False;
+    %headers<TypeSafe-Danger-Zone-Long-Context> = 'true' if $long-context;
+
+    typesafe-request(url => $base-url.chomp('/') ~ '/systemone',
+        body => %body, :%headers, |options)
 }
 
-sub process_messages(@messages) {
-    return Nil unless @messages.elems;
-
-    my $all-messages = [&&] @messages.map(*.&is-message);
-    return Nil unless $all-messages;
-
-    @messages.map({
-        if $_ ~~ Map {
-            $_
-        } else {
-            %(role => $_.key.Str, content => $_.value.Str)
-        }
-    }).Array;
+sub single-answer($state, %question, :$format = 'values', |options) {
+    my $response = typesafe-system-one($state, questions => %(answer => %question),
+        :$format, |options);
+    return $response if $response ~~ Failure;
+    $format ~~ Str:D && $format.lc eq 'values' ?? $response<answer> !! $response
 }
 
+sub typesafe-noul($state, $instructions, $criteria = Nil, |options) is export {
+    single-answer($state, noul-question($instructions, $criteria), |options)
+}
 
-#==========================================================
-# Models
-#==========================================================
+sub typesafe-choice($state, $instructions, $criteria, |options) is export {
+    single-answer($state, choice-question($instructions, $criteria), |options)
+}
+
+sub typesafe-score($state, $instructions, $criteria, |options) is export {
+    single-answer($state, score-question($instructions, $criteria), |options)
+}
+
+sub typesafe-box($state, $instructions, |options) is export {
+    single-answer($state, box-question($instructions), |options)
+}
+
 sub typesafe-models(
-        :api-key(:$auth-key) = Whatever,
-        Str:D :$method = 'tiny',
-        :$format = 'values',
-        UInt:D :$timeout = 10,
-        Bool:D :$echo = False) is export {
-    typesafe-console('', path => 'models', :$auth-key, :$method, :$timeout, :$format, :$echo)
-}
-
-
-#==========================================================
-# XAI console
-#==========================================================
-
-#| Access the TypeSafeAI APIs.
-our proto typesafe-console($text = '', Str:D :$path = 'chat', *%args) is export {*}
-
-multi sub typesafe-console(*%args) {
-    typesafe-console('', |%args);
-}
-
-multi sub typesafe-console(@texts, *%args) {
-    my $messages = process_messages(@texts);
-    return typesafe-console('', input => $messages, |%args) if $messages.defined;
-    @texts.map({ typesafe-console($_, |%args) }).Array;
-}
-
-multi sub typesafe-system-one(Str:D $text,
-                      Str:D :$path = 'chat',
-                      :api-key(:$auth-key) = Whatever,
-                      UInt:D :$timeout = 10,
-                      :$format = Whatever,
-                      Str:D :$method = 'tiny',
-                      :$model is copy = Whatever,
-                      :$base-url = typesafe-base-url(),
-                      *%args) {
-    my $echo = %args<echo> // False;
-    my $url = $base-url;
-    my %body;
-
-   # ...
+    Str:D :$base-url = typesafe-base-url(),
+    :$format = 'values',
+    |options
+) is export {
+    typesafe-request(url => $base-url.chomp('/') ~ '/models', :$format, |options)
 }
