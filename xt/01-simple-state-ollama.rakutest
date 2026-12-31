@@ -1,0 +1,35 @@
+use Test;
+use JSON::Fast;
+use WWW::TypeSafeAI;
+
+my $base-url = 'http://localhost:11434';
+my $model = 'tev1:latest';
+
+# Taken from: https://docs.typesafe.ai/primitives/advanced
+
+my $input = q:to/END/;
+{
+  "state": "My running shoes arrived in the wrong size. Can I swap them for a size 10?",
+  "model": "tev1:latest",
+  "questions": {
+    "department": {
+      "type": "choice",
+      "instructions": "Which team should handle this?",
+      "criteria": {
+        "returns": "Exchanges, wrong or damaged items",
+        "shipping": "Delivery status, delays, lost packages",
+        "billing": "Charges, invoices, payment problems"
+      }
+    }
+  }
+}
+END
+
+my %input = from-json($input);
+
+ok typesafe-system-one(state => %input, :$model, :$base-url);
+
+my $result = typesafe-system-one(state => %input, :$model, :$base-url);
+say (:$result);
+
+done-testing;

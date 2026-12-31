@@ -88,7 +88,7 @@ END
 
 my %input = from-json($input);
 
-my $result = typesafe-system-one(%input, :$model, :$base-url);
+my $result = typesafe-system-one(state => %input, :$model, :$base-url);
 
 say $result;
 
