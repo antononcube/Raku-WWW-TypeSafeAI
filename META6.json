@@ -1,0 +1,36 @@
+{
+    "name": "WWW::TypeSafeAI",
+    "description": "WWW::TypeSafeAI provides API access to TypeSafe AI (https://typesafe.ai).",
+    "version": "0.1.0",
+    "authors": [
+        "Anton Antonov"
+    ],
+    "auth": "zef:antononcube",
+    "depends": [
+        "HTTP::Tiny:ver<0.2.5+>",
+        "JSON::Fast:ver<0.17+>",
+        "Image::Markup::Utilities:ver<0.1.2+>"
+    ],
+    "build-depends": [],
+    "provides": {
+        "WWW::TypeSafeAI": "lib/WWW/TypeSafeAI.rakumod",
+        "WWW::TypeSafeAI::Request": "lib/WWW/TypeSafeAI/Request.rakumod"
+    },
+    "license": "Artistic-2.0",
+    "tags": [
+        "ai",
+        "api",
+        "art",
+        "embeddings",
+        "generative-art",
+        "generative",
+        "large-language-model",
+        "llm",
+        "typesafe-ai",
+        "typesafe",
+        "web service",
+        "web"
+    ],
+    "api": "1",
+    "source-url": "https://github.com/antononcube/Raku-WWW-TypeSafeAI"
+}
