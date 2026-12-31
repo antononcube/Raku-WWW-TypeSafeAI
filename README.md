@@ -80,7 +80,23 @@ my $edges = typesafe-box(
 
 `typesafe-models()` returns an array of model names available to the authenticated account. Pass `format => 'hash'` for model metadata. [List models](https://docs.typesafe.ai/api/list-models)
 
-The HTTP options include `:base-url`, `:auth-key`, and `:timeout`. The base URL includes `/v1`. The timeout is a response wait limit in seconds and defaults to 10. A value of 0 waits for the HTTP client directly. Pass `:long-context` to System One or a convenience function to enable the API's long-context header.
+The HTTP options include `:base-url`, `:auth-key`, and `:timeout`. For System One, a base URL with no path gets the `/v1` prefix automatically. The timeout is a response wait limit in seconds and defaults to 10. A value of 0 waits for the HTTP client directly. Pass `:long-context` to System One or a convenience function to enable the API's long-context header.
+
+## Local Ollama
+
+With Ollama 0.35 or later running and `tev1:latest` installed, pass its URL as `:base-url`. Loopback requests use an API key only when you pass one explicitly. [Ollama decision models](https://ollama.com/blog/ollama-now-supports-jev-style-decision-models)
+
+```raku
+my %request =
+    state => 'Could I exchange these shoes?',
+    model => 'tev1:latest',
+    questions => { exchange => noul-question('Does the customer ask for an exchange?') };
+
+my $response = typesafe-system-one(state => %request, base-url => 'http://localhost:11434');
+say $response<answers><exchange>;
+```
+
+The `state` argument can carry a complete request hash when you omit the separate `questions` argument. An explicit `:model` overrides the model in that hash.
 
 ## Command line
 

@@ -33,6 +33,12 @@ sub box-question($instructions --> Hash) is export {
 proto sub typesafe-system-one(|) is export {*}
 
 multi sub typesafe-system-one(:$state!, *%options) {
+    if (%options<questions>:!exists) && $state ~~ Associative:D
+        && ($state<state>:exists) && ($state<questions>:exists) {
+        my %body-options = $state.pairs.grep({ .key eq any(<questions model assets>) });
+        return typesafe-system-one($state<state>, |%(|%body-options, |%options));
+    }
+
     typesafe-system-one($state, |%options)
 }
 
@@ -54,7 +60,10 @@ multi sub typesafe-system-one(
     }
     %headers<TypeSafe-Danger-Zone-Long-Context> = 'true' if $long-context;
 
-    typesafe-request(url => $base-url.chomp('/') ~ '/systemone', :%body, :%headers, |%options)
+    my $endpoint = $base-url.chomp('/');
+    $endpoint ~= '/v1' if $endpoint ~~ /^ :i 'http' 's'? '://' <-[/\?\#]>+ $/;
+
+    typesafe-request(url => "$endpoint/systemone", :%body, :%headers, |%options)
 }
 
 sub single-answer($state, %question, :$format = 'values', *%options) {

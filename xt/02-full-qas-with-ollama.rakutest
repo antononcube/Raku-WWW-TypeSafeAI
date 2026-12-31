@@ -3,7 +3,7 @@ use JSON::Fast;
 use WWW::TypeSafeAI;
 
 my $base-url = 'http://localhost:11434';
-my $model = 'tev1:latest';
+my $model = 'tev1:0.8b';
 
 # Taken from: https://docs.typesafe.ai/primitives/advanced
 
@@ -90,6 +90,7 @@ my %input = from-json($input);
 
 my $result = typesafe-system-one(state => %input, :$model, :$base-url);
 
-say $result;
+is-deeply $result<answers>.keys.sort.Array, %input<questions>.keys.sort.Array,
+    'Ollama returns an answer for every named question';
 
 done-testing;

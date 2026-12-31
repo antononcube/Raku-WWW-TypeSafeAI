@@ -3,7 +3,7 @@ use JSON::Fast;
 use WWW::TypeSafeAI;
 
 my $base-url = 'http://localhost:11434';
-my $model = 'tev1:latest';
+my $model = 'tev1:0.8b';
 
 # Taken from: https://docs.typesafe.ai/primitives/advanced
 

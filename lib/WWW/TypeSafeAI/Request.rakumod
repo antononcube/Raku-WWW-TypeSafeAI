@@ -13,17 +13,22 @@ sub typesafe-request(
     Str:D :$method = 'tiny',
     Bool:D :$echo = False
 ) is export {
-    my $key = $auth-key ~~ Whatever
-        ?? (%*ENV<TYPESAFE_API_KEY> || %*ENV<TYPESAFEAI_API_KEY>)
-        !! $auth-key;
-
-    return fail 'Provide auth-key or set TYPESAFE_API_KEY.'
-    unless $key ~~ Str:D && $key.chars;
+    my $loopback = $url ~~ /
+        ^ :i 'http' 's'? '://' [ 'localhost' | '127.0.0.1' | '[::1]' ] [ ':' <[0..9]>+ ]? '/'
+    /;
+    my %request-headers = %headers;
+    unless $loopback && $auth-key ~~ Whatever {
+        my $key = $auth-key ~~ Whatever
+            ?? (%*ENV<TYPESAFE_API_KEY> || %*ENV<TYPESAFEAI_API_KEY>)
+            !! $auth-key;
+        return fail 'Provide auth-key or set TYPESAFE_API_KEY.'
+            unless $key ~~ Str:D && $key.chars;
+        %request-headers<Authorization> = "Bearer $key";
+    }
 
     die "The argument method is expected to be 'tiny'."
     unless $method.lc eq 'tiny';
 
-    my %request-headers = |%headers, Authorization => "Bearer $key";
     my $client = HTTP::Tiny.new(max-redirect => 0);
     my &send = {
         if $body.defined {
