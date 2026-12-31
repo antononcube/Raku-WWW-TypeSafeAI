@@ -2,7 +2,7 @@ use Test;
 use JSON::Fast;
 use WWW::TypeSafeAI;
 
-my $base-url = 'http://localhost:11434';
+my $base-url = 'http://127.0.0.1:11434';
 my $model = 'tev1:0.8b';
 
 # Taken from: https://docs.typesafe.ai/primitives/advanced
@@ -27,9 +27,9 @@ END
 
 my %input = from-json($input);
 
-ok typesafe-system-one(state => %input, :$model, :$base-url);
+isa-ok typesafe-system-one(state => %input, :$model, :$base-url), Map:D;
 
-my $result = typesafe-system-one(state => %input, :$model, :$base-url);
-say (:$result);
+#my $result = typesafe-system-one(state => %input, :$model, :$base-url);
+#say (:$result);
 
 done-testing;
