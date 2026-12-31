@@ -1,7 +1,7 @@
 {
     "name": "WWW::TypeSafeAI",
     "description": "WWW::TypeSafeAI provides API access to TypeSafe AI (https://typesafe.ai).",
-    "version": "0.1.0",
+    "version": "0.0.1",
     "authors": [
         "Anton Antonov"
     ],
@@ -26,6 +26,6 @@
         "web-service",
         "web"
     ],
-    "api": "1",
+    "api": "0",
     "source-url": "https://github.com/antononcube/Raku-WWW-TypeSafeAI"
 }
