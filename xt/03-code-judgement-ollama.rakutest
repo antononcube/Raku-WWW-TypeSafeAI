@@ -5,6 +5,8 @@ use WWW::TypeSafeAI;
 my $base-url = 'http://127.0.0.1:11434';
 my $model = 'tev1:0.8b';
 
+plan *;
+
 my $state = { code => 'my @res = @data.map(*²).grep(* > 10);' };
 
 my %questions =
