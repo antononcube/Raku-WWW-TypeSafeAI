@@ -54,8 +54,7 @@ multi sub typesafe-system-one(
     }
     %headers<TypeSafe-Danger-Zone-Long-Context> = 'true' if $long-context;
 
-    typesafe-request(url => $base-url.chomp('/') ~ '/systemone',
-        body => %body, :%headers, |options)
+    typesafe-request(url => $base-url.chomp('/') ~ '/systemone', :%body, :%headers, |options)
 }
 
 sub single-answer($state, %question, :$format = 'values', |options) {

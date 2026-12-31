@@ -16,9 +16,12 @@ sub typesafe-request(
     my $key = $auth-key ~~ Whatever
         ?? (%*ENV<TYPESAFE_API_KEY> || %*ENV<TYPESAFEAI_API_KEY>)
         !! $auth-key;
+
     return fail 'Provide auth-key or set TYPESAFE_API_KEY.'
-        unless $key ~~ Str:D && $key.chars;
-    die "The argument method is expected to be 'tiny'." unless $method.lc eq 'tiny';
+    unless $key ~~ Str:D && $key.chars;
+
+    die "The argument method is expected to be 'tiny'."
+    unless $method.lc eq 'tiny';
 
     my %request-headers = |%headers, Authorization => "Bearer $key";
     my $client = HTTP::Tiny.new(max-redirect => 0);
@@ -62,5 +65,6 @@ sub typesafe-request(
             $answer.key => $answer.value{$answer.value<type>}
         }).Hash;
     }
-    $decoded<models>.map(*<name>).Array
+
+    return $decoded<models>.map(*<name>).Array
 }
