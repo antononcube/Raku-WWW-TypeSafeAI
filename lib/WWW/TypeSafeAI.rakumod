@@ -63,7 +63,7 @@ multi sub typesafe-system-one(
     my $endpoint = $base-url.chomp('/');
     $endpoint ~= '/v1' if $endpoint ~~ /^ :i 'http' 's'? '://' <-[/\?\#]>+ $/;
 
-    typesafe-request(url => "$endpoint/systemone", :%body, :%headers, |%options)
+    return typesafe-request(url => "$endpoint/systemone", :%body, :%headers, |%options)
 }
 
 sub single-answer($state, %question, :$format = 'values', *%options) {
