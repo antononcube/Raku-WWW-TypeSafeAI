@@ -45,7 +45,7 @@ my $response = typesafe-system-one(:$state, :%questions, :$model, :$base-url);
 say $response<answers><language>;
 ```
 ```
-# {choice => Raku, confidence => 0.9974938751896654, probabilities => {Python => 0.0009392563177713513, R => 0.0007314935557850927, Raku => 0.9983292501264437}, type => choice}
+# {choice => Raku, confidence => 0.9977255500886447, probabilities => {Python => 0.0006872809133595871, R => 0.0008290190275440141, Raku => 0.9984837000590965}, type => choice}
 ```
 
 Instructions and criterion descriptions can contain nested hashes and arrays. `Nil` serializes as JSON `null`. A Choice list such as `<Raku Python R>` creates a map with a null description for each option. Score criteria stay in the order supplied, from the lowest to the highest level. [Advanced structure](https://docs.typesafe.ai/primitives/advanced)
@@ -94,15 +94,15 @@ The HTTP options include `:base-url`, `:auth-key`, and `:timeout`. For System On
 
 ## Local Ollama
 
-With Ollama 0.35 or later running and `tev1:latest` installed, pass its URL as `:base-url`. Loopback requests use an API key only when you pass one explicitly. [Ollama decision models](https://ollama.com/blog/ollama-now-supports-jev-style-decision-models)
+With Ollama 0.35 or later running and `nemotron-3.5-decision:latest` installed, pass its URL as `:base-url`. Loopback requests use an API key only when you pass one explicitly. [Ollama decision models](https://ollama.com/blog/ollama-now-supports-jev-style-decision-models)
 
 ```raku
 my %request =
     state => 'Could I exchange these shoes?',
-    model => 'tev1:latest',
+    model => 'nemotron-3.5-decision:latest',
     questions => { exchange => noul-question('Does the customer ask for an exchange?') };
 
-my $response = typesafe-system-one(state => %request, model => 'nemotron-3.5-decision:latest', base-url => 'http://127.0.0.1:11434');
+my $response = typesafe-system-one(state => %request, base-url => 'http://127.0.0.1:11434');
 say $response<answers><exchange>;
 ```
 ```
@@ -141,7 +141,7 @@ typesafe-system-one 'my @res = @data.map(*²);' \
   --model=nemotron-3.5-decision:latest 
 ```
 ```
-# {"model":"nemotron-3.5-decision:latest","answers":{"language":{"type":"choice","choice":"Raku","probabilities":{"Raku":0.998451238905712,"Python":0.00154876109428798},"confidence":0.9969024778114239}},"usage":{"input_tokens":122,"output_tokens":0},"prompt_eval_cached_count":0}
+# {"model":"nemotron-3.5-decision:latest","answers":{"language":{"type":"choice","choice":"Raku","probabilities":{"Python":0.001987774212383911,"Raku":0.998012225787616},"confidence":0.9960244515752319}},"usage":{"input_tokens":122,"output_tokens":0},"prompt_eval_cached_count":0}
 ```
 
 Use `--state-json` for structured state and `--assets` for a JSON object of base64 assets.

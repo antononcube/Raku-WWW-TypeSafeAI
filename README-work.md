@@ -88,15 +88,15 @@ The HTTP options include `:base-url`, `:auth-key`, and `:timeout`. For System On
 
 ## Local Ollama
 
-With Ollama 0.35 or later running and `tev1:latest` installed, pass its URL as `:base-url`. Loopback requests use an API key only when you pass one explicitly. [Ollama decision models](https://ollama.com/blog/ollama-now-supports-jev-style-decision-models)
+With Ollama 0.35 or later running and `nemotron-3.5-decision:latest` installed, pass its URL as `:base-url`. Loopback requests use an API key only when you pass one explicitly. [Ollama decision models](https://ollama.com/blog/ollama-now-supports-jev-style-decision-models)
 
 ```raku
 my %request =
     state => 'Could I exchange these shoes?',
-    model => 'tev1:latest',
+    model => 'nemotron-3.5-decision:latest',
     questions => { exchange => noul-question('Does the customer ask for an exchange?') };
 
-my $response = typesafe-system-one(state => %request, model => 'nemotron-3.5-decision:latest', base-url => 'http://127.0.0.1:11434');
+my $response = typesafe-system-one(state => %request, base-url => 'http://127.0.0.1:11434');
 say $response<answers><exchange>;
 ```
 
