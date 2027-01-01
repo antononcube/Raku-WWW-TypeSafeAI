@@ -1,0 +1,37 @@
+use Test;
+use JSON::Fast;
+use WWW::TypeSafeAI;
+
+my $base-url = 'http://127.0.0.1:11434';
+my $model = 'tev1:0.8b';
+
+plan *;
+
+my $text = q:to/END/;
+Readme
+AI::MentionMatrixA minimal MIT-licensed Raku module for generating AI answer-engine comparison prompts and computing brand share-of-voice percentages.
+See the full guides and free readiness calculator at AI Mention Tracking.
+Reference GuidesAI Share of VoiceBrand Entity Audit ChecklistChatGPT Brand MentionsPerplexity Brand MentionsPrompt Library
+MIT License.
+END
+
+my %questions =
+        label =>
+        score-question(
+        'How to characterize the given Raku package README?',
+                [
+                    'Typical Raku package README with stated purpose of the package and code examples',
+                    'Incomplete Raku package README with brief outline of its purpose or functions',
+                    'README of a Raku package that is for the invocation of external LLM services, APIs, or MCPs',
+                    'Marketing text for a payed service or software',
+                    'Junk, spam, or phishing text that is not software related',
+                ],
+        );
+
+
+isa-ok typesafe-system-one($text, :%questions, :$model, :$base-url), Map:D;
+
+# my $result = typesafe-system-one($text, :%questions, :$model, :$base-url);
+# say ($result<answers><label><legend>.values Z=> $result<answers><label><probabilities>{$result<answers><label><legend>.keys}».round(1e-3)).sort(-*.value);
+
+done-testing;
