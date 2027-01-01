@@ -1,7 +1,7 @@
 {
     "name": "WWW::TypeSafeAI",
     "description": "WWW::TypeSafeAI provides API access to TypeSafe AI (https://typesafe.ai).",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "authors": [
         "Anton Antonov"
     ],
